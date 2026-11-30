@@ -1,4 +1,5 @@
 import { CalendarDays } from "lucide-react";
+import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -16,6 +17,7 @@ type DatePickerProps = {
   max?: string;
   className?: string;
   placeholder?: string;
+  label?: string;
 };
 
 function dateFromValue(value: string) {
@@ -53,56 +55,61 @@ export function DatePicker({
   min,
   max,
   className,
-  placeholder,
+  placeholder = "Choose date",
+  label,
 }: DatePickerProps) {
+  const generatedId = useId();
+  const triggerId = id ?? generatedId;
   const selectedDate = dateFromValue(value);
   const minDate = dateFromValue(min ?? "");
   const maxDate = dateFromValue(max ?? "");
 
   return (
-    <Popover>
-      {name ? <input name={name} type="hidden" value={value} /> : null}
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          variant="outline"
-          aria-label={ariaLabel}
-          disabled={disabled}
-          className={cn(
-            "h-11 rounded-xl border-primary/30 bg-card shadow-none hover:border-primary/60 hover:bg-accent/40",
-            value || placeholder
-              ? "w-full justify-between px-4 font-medium"
-              : "size-11 justify-center p-0",
-            className,
-          )}
-        >
-          {value || placeholder ? (
+    <div className="flex min-w-0 w-full flex-col gap-2">
+      {label ? (
+        <label htmlFor={triggerId} className="text-xs font-medium text-muted-foreground">
+          {label}
+        </label>
+      ) : null}
+      <Popover>
+        {name ? <input name={name} type="hidden" value={value} /> : null}
+        <PopoverTrigger asChild>
+          <Button
+            id={triggerId}
+            type="button"
+            variant="outline"
+            aria-label={ariaLabel}
+            disabled={disabled}
+            className={cn(
+              "h-11 w-full justify-between rounded-xl border-primary/30 bg-card px-4 font-medium shadow-none hover:border-primary/60 hover:bg-accent/40",
+              className,
+            )}
+          >
             <span className={cn("min-w-0 truncate", !value && "text-muted-foreground")}>
               {value ? dateLabel(value) : placeholder}
             </span>
-          ) : null}
-          <CalendarDays className="size-4 shrink-0 text-primary" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={8} className="w-auto rounded-2xl p-0 shadow-xl">
-        <Calendar
-          mode="single"
-          selected={selectedDate}
-          onSelect={(date) => {
-            if (date) onValueChange(valueFromDate(date));
-          }}
-          disabled={
-            minDate || maxDate
-              ? [
-                  ...(minDate ? [{ before: minDate }] : []),
-                  ...(maxDate ? [{ after: maxDate }] : []),
-                ]
-              : undefined
-          }
-          initialFocus
-        />
-      </PopoverContent>
-    </Popover>
+            <CalendarDays className="size-4 shrink-0 text-primary" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" sideOffset={8} className="w-auto rounded-2xl p-0 shadow-xl">
+          <Calendar
+            mode="single"
+            selected={selectedDate}
+            onSelect={(date) => {
+              if (date) onValueChange(valueFromDate(date));
+            }}
+            disabled={
+              minDate || maxDate
+                ? [
+                    ...(minDate ? [{ before: minDate }] : []),
+                    ...(maxDate ? [{ after: maxDate }] : []),
+                  ]
+                : undefined
+            }
+            initialFocus
+          />
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }

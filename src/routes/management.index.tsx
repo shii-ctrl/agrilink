@@ -146,7 +146,7 @@ function ManagementDashboard() {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-end gap-2">
                   {isAllTime ? (
                     <label className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium">
                       <span className="text-muted-foreground">Year</span>
@@ -165,6 +165,7 @@ function ManagementDashboard() {
                     </label>
                   ) : (
                     <DatePicker
+                      label="Dashboard date"
                       value={selectedDate}
                       onValueChange={(value) => {
                         setSelectedDate(value);

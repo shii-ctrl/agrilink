@@ -239,18 +239,20 @@ function ManagementDecisionSupportPage() {
           </div>
           {period === "custom" && (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label>From</Label>
+              <div className="flex min-w-0 flex-col gap-2">
+                <Label htmlFor="sales-from-date">From</Label>
                 <DatePicker
+                  id="sales-from-date"
                   ariaLabel="Sales from date"
                   value={start}
                   onValueChange={setStart}
                   max={end || today}
                 />
               </div>
-              <div className="space-y-1.5">
-                <Label>To</Label>
+              <div className="flex min-w-0 flex-col gap-2">
+                <Label htmlFor="sales-to-date">To</Label>
                 <DatePicker
+                  id="sales-to-date"
                   ariaLabel="Sales to date"
                   value={end}
                   onValueChange={setEnd}

@@ -69,7 +69,7 @@ function AccountingTransactionsPage() {
               Number(Boolean(paymentStatus)) +
               Number(Boolean(orderDate))
             }
-            contentClassName="md:grid-cols-3"
+            contentClassName="items-end md:grid-cols-3"
           >
             <Input
               aria-label="Search transactions"
@@ -100,6 +100,8 @@ function AccountingTransactionsPage() {
               ]}
             />
             <DatePicker
+              label="Transaction date"
+              placeholder="All dates"
               ariaLabel="Filter transactions by date"
               value={orderDate}
               onValueChange={setOrderDate}

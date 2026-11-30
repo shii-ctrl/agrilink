@@ -315,7 +315,7 @@ function MarketerOrdersPage() {
                   Number(Boolean(statusFilter)) +
                   Number(Boolean(orderDate))
                 }
-                contentClassName="md:grid-cols-[minmax(0,1fr)_minmax(11rem,0.6fr)]"
+                contentClassName="items-end md:grid-cols-[minmax(0,1fr)_minmax(11rem,0.6fr)]"
               >
                 <label className="relative block">
                   <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -327,6 +327,8 @@ function MarketerOrdersPage() {
                   />
                 </label>
                 <DatePicker
+                  label="Order date"
+                  placeholder="All dates"
                   ariaLabel="Filter orders by date"
                   value={orderDate}
                   onValueChange={setOrderDate}

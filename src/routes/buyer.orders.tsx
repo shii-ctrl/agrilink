@@ -228,7 +228,7 @@ function BuyerOrdersPage() {
                     Number(Boolean(paymentStatus)) +
                     Number(Boolean(orderDate))
                   }
-                  contentClassName="md:grid-cols-3"
+                  contentClassName="items-end md:grid-cols-3"
                 >
                   <Input
                     aria-label="Search my orders"
@@ -259,6 +259,8 @@ function BuyerOrdersPage() {
                     ]}
                   />
                   <DatePicker
+                    label="Order date"
+                    placeholder="All dates"
                     ariaLabel="Filter my orders by date"
                     value={orderDate}
                     onValueChange={setOrderDate}

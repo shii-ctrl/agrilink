@@ -147,15 +147,13 @@ export function ReceivingRecordsTable({
           placeholder="Search farmer, product, or delivery"
           className="xl:col-span-2"
         />
-        <label className="flex min-w-0 flex-col gap-2 text-xs font-medium text-muted-foreground">
-          <span>Received on</span>
-          <DatePicker
-            ariaLabel="Filter by delivery date"
-            placeholder="All dates"
-            value={selectedDate}
-            onValueChange={setSelectedDate}
-          />
-        </label>
+        <DatePicker
+          label="Received on"
+          ariaLabel="Filter by delivery date"
+          placeholder="All dates"
+          value={selectedDate}
+          onValueChange={setSelectedDate}
+        />
         {showFarmer ? (
           <AppSelect
             ariaLabel="Filter by farmer"

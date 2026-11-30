@@ -145,9 +145,10 @@ function MarketerDailyPricesPage() {
                   Number(selectedDate !== today()) +
                   Number(quality !== "all")
                 }
-                contentClassName="md:grid-cols-[0.8fr_1.2fr_0.8fr]"
+                contentClassName="items-end md:grid-cols-[0.8fr_1.2fr_0.8fr]"
               >
                 <DatePicker
+                  label="Price date"
                   ariaLabel="Select price history date"
                   value={selectedDate}
                   onValueChange={setSelectedDate}

@@ -123,7 +123,7 @@ function MarketerSalesPage() {
                   Number(Boolean(paymentStatus)) +
                   Number(Boolean(saleDate))
                 }
-                contentClassName="md:grid-cols-3"
+                contentClassName="items-end md:grid-cols-3"
               >
                 <Input
                   aria-label="Search sales records"
@@ -142,6 +142,8 @@ function MarketerSalesPage() {
                   ]}
                 />
                 <DatePicker
+                  label="Sale date"
+                  placeholder="All dates"
                   ariaLabel="Filter sales by date"
                   value={saleDate}
                   onValueChange={setSaleDate}
