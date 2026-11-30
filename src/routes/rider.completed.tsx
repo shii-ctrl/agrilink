@@ -14,7 +14,6 @@ import { PaginationControls, usePagination } from "@/components/data/pagination-
 import { WorkspaceLoadState } from "@/components/data/workspace-load-state";
 import { AppSelect } from "@/components/ui/app-select";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { RiderLayout, RiderPageHeader } from "@/components/workspaces/rider-layout";
 import { useWorkspaceData } from "@/hooks/use-workspace-data";
@@ -97,29 +96,48 @@ function RiderCompletedDeliveries() {
         />
         {!loading && !error ? (
           <>
-            <section className="grid gap-4 sm:grid-cols-2">
-              <Card className="shadow-card">
-                <CardContent className="flex items-center gap-4 p-5">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                    <PackageCheck className="size-5" />
+            <section
+              aria-label="Completed delivery summary"
+              className="grid gap-3 sm:grid-cols-2 sm:gap-4"
+            >
+              {[
+                {
+                  label: "Completed deliveries",
+                  count: deliveries.length,
+                  icon: PackageCheck,
+                  note: "All time",
+                  attention: false,
+                },
+                {
+                  label: "COD orders to submit",
+                  count: pendingCash,
+                  icon: WalletCards,
+                  note: pendingCash ? "Pending cash submission" : "No pending submissions",
+                  attention: pendingCash > 0,
+                },
+              ].map((item) => (
+                <article
+                  key={item.label}
+                  className={`flex min-w-0 items-start gap-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-card sm:p-5 ${item.attention ? "border-amber-500/30" : "border-border"}`}
+                >
+                  <span
+                    className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${item.attention ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : "bg-primary/10 text-primary"}`}
+                  >
+                    <item.icon aria-hidden="true" className="size-5" />
                   </span>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Completed deliveries</p>
-                    <p className="font-display text-3xl font-semibold">{deliveries.length}</p>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-sm font-medium text-muted-foreground">{item.label}</h2>
+                    <p
+                      className={`mt-2 font-display text-3xl font-semibold leading-none tabular-nums [overflow-wrap:anywhere] ${item.attention ? "text-amber-800 dark:text-amber-300" : "text-foreground"}`}
+                    >
+                      {item.count}
+                    </p>
+                    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                      {item.note}
+                    </p>
                   </div>
-                </CardContent>
-              </Card>
-              <Card className="shadow-card">
-                <CardContent className="flex items-center gap-4 p-5">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-                    <WalletCards className="size-5" />
-                  </span>
-                  <div>
-                    <p className="text-sm text-muted-foreground">COD cash to submit</p>
-                    <p className="font-display text-3xl font-semibold">{pendingCash}</p>
-                  </div>
-                </CardContent>
-              </Card>
+                </article>
+              ))}
             </section>
 
             <section className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-card">
