@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { MarketerLayout, MarketerPageHeader } from "@/components/workspaces/marketer-layout";
 import type { Classification } from "@/features/marketplace/products";
 import { procyMarketCategoryForProduct } from "@/features/marketplace/procy-market-categories";
-import { sellingUnitLabel, type SellingUnit } from "@/features/marketplace/selling-units";
+import { sellingUnitLabel } from "@/features/marketplace/selling-units";
+import { dailyPriceSourceLabel } from "@/features/marketplace/daily-price-history";
 import { useAutoRefresh } from "@/hooks/use-auto-refresh";
 import { getMarketerDailyPrices } from "@/services/marketplace/marketplace-server-functions";
 
@@ -206,17 +207,34 @@ function MarketerDailyPricesPage() {
                           <span className="text-xs text-muted-foreground">
                             / {sellingUnitLabel(entry.sellingUnit)}
                           </span>
+                          {entry.status === "Published" ? (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {entry.priceChange === null
+                                ? "First recorded price"
+                                : entry.priceChange === 0
+                                  ? "No change"
+                                  : `${entry.priceChange > 0 ? "↑" : "↓"} ₱${Math.abs(entry.priceChange).toFixed(2)}`}
+                            </p>
+                          ) : null}
                         </td>
                         <td data-label="Status" className="px-5 py-4 sm:px-6">
                           {entry.status === "Published" ? (
                             <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                              Synced
+                              {dailyPriceSourceLabel(entry.entrySource, entry.date)}
                             </span>
                           ) : (
                             <span className="rounded-full bg-muted px-2.5 py-1 text-xs text-muted-foreground">
                               Price removed
                             </span>
                           )}
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Last price update:{" "}
+                            {new Date(entry.priceUpdatedAt).toLocaleString("en-PH", {
+                              timeZone: "Asia/Manila",
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                            })}
+                          </p>
                         </td>
                       </tr>
                     ))}
@@ -251,14 +269,4 @@ function qualityRank(classification: Classification) {
   return ["Good", "Semi", "Reject"].indexOf(classification);
 }
 
-type DailyPriceEntry = {
-  id: string;
-  listingId: string;
-  date: string;
-  product: string;
-  cropType: string;
-  sellingUnit: SellingUnit;
-  classification: Classification;
-  price: number;
-  status: "Published" | "Hidden";
-};
+type DailyPriceEntry = Awaited<ReturnType<typeof getMarketerDailyPrices>>[number];

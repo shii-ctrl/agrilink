@@ -14,7 +14,7 @@ import {
   SlidersHorizontal,
   TrendingUp,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CartesianGrid,
   Legend,
@@ -45,6 +45,8 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { marketplaceImageFor } from "@/features/marketplace/marketplace-images";
+import { dailyPriceSourceLabel, procyPriceDay } from "@/features/marketplace/daily-price-history";
+import { useAutoRefresh } from "@/hooks/use-auto-refresh";
 import {
   procyCategoryOrder,
   procyMarketCategories,
@@ -103,10 +105,7 @@ function dateLabel(value: string) {
 }
 
 function todayValue() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
+  return procyPriceDay();
 }
 
 function relativeUpdated(value: string | null) {
@@ -146,24 +145,32 @@ function DailyPricesPage() {
   const [buyerSignedIn, setBuyerSignedIn] = useState(false);
   const [alertTargets, setAlertTargets] = useState<Record<string, string>>({});
   const [savingAlert, setSavingAlert] = useState<string | null>(null);
+  const latestLoadedDate = useRef("");
 
-  const loadPrices = useCallback(async () => {
-    setLoading(true);
-    setLoadError("");
+  const loadPrices = useCallback(async (background = false) => {
+    if (!background) setLoading(true);
     try {
       const dailyPrices = await getPublicDailyPrices();
       setEntries(dailyPrices);
+      setLoadError("");
       const dates = [...new Set(dailyPrices.map((item) => item.date))].sort();
-      setDate((current) => (current && dates.includes(current) ? current : (dates.at(-1) ?? "")));
+      const previousLatest = latestLoadedDate.current;
+      const nextLatest = dates.at(-1) ?? "";
+      latestLoadedDate.current = nextLatest;
+      setDate((current) =>
+        current && current !== previousLatest && dates.includes(current) ? current : nextLatest,
+      );
       setChartProduct((current) => current || dailyPrices.at(-1)?.product || "");
     } catch (cause) {
-      setLoadError(
-        cause instanceof Error ? cause.message : "Price information could not be loaded.",
-      );
+      if (!background)
+        setLoadError(
+          cause instanceof Error ? cause.message : "Price information could not be loaded.",
+        );
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   }, []);
+  useAutoRefresh(() => loadPrices(true));
 
   useEffect(() => {
     void loadPrices();
@@ -202,18 +209,7 @@ function DailyPricesPage() {
         const product = prices[0]!;
         const offers = Object.fromEntries(
           prices.map((entry) => {
-            const previous = [...entries]
-              .filter(
-                (item) =>
-                  item.listingId === entry.listingId &&
-                  item.status === "Published" &&
-                  item.date < entry.date,
-              )
-              .sort((first, second) => second.date.localeCompare(first.date))[0];
-            return [
-              entry.classification.toLowerCase(),
-              { ...entry, change: previous ? entry.price - previous.price : null },
-            ];
+            return [entry.classification.toLowerCase(), { ...entry, change: entry.priceChange }];
           }),
         ) as ProductRow["offers"];
         return {
@@ -226,7 +222,7 @@ function DailyPricesPage() {
           marketCategory: procyMarketCategoryForProduct(product.product),
           availableQuantity: prices.reduce((total, entry) => total + entry.availableQuantity, 0),
           updatedAt: prices
-            .map((entry) => entry.createdAt)
+            .map((entry) => entry.priceUpdatedAt)
             .sort((first, second) => second.localeCompare(first))[0]!,
           offers,
         };
@@ -236,7 +232,7 @@ function DailyPricesPage() {
           procyCategoryOrder(first.marketCategory) - procyCategoryOrder(second.marketCategory) ||
           first.product.localeCompare(second.product),
       );
-  }, [entries, publishedEntries]);
+  }, [publishedEntries]);
 
   const visibleProductRows = useMemo(() => {
     const search = query.trim().toLocaleLowerCase();
@@ -282,7 +278,7 @@ function DailyPricesPage() {
   }, [chartProduct, chartStartAt, entries]);
 
   const selectedUpdatedAt = publishedEntries
-    .map((entry) => entry.createdAt)
+    .map((entry) => entry.priceUpdatedAt)
     .sort((first, second) => second.localeCompare(first))[0];
 
   async function saveAlert(offer: PriceOffer) {
@@ -499,7 +495,7 @@ function DailyPricesPage() {
                     onCheckedChange={setAvailableOnly}
                   />
                   <span className="leading-tight">
-                    Available products only
+                    Currently available only
                     <span className="mt-0.5 block text-xs font-normal text-muted-foreground xl:hidden">
                       Hide sold-out items
                     </span>
@@ -532,7 +528,7 @@ function DailyPricesPage() {
                       <th className="px-5 py-4">Good</th>
                       <th className="px-5 py-4">Semi</th>
                       <th className="px-5 py-4">Reject</th>
-                      <th className="px-5 py-4">Stock</th>
+                      <th className="px-5 py-4">Current stock</th>
                       <th className="px-5 py-4">Action</th>
                     </tr>
                   </thead>
@@ -561,7 +557,7 @@ function DailyPricesPage() {
           ) : (
             <div className="px-6 py-14 text-center">
               <ShoppingBag className="mx-auto size-9 text-muted-foreground" />
-              <h3 className="mt-4 text-lg font-semibold">No prices available for this date</h3>
+              <h3 className="mt-4 text-lg font-semibold">No published prices for this date</h3>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                 Try another date, change your filters, or return to the latest available prices.
               </p>
@@ -714,7 +710,8 @@ function DailyPricesPage() {
                   Sold per {sellingUnitLabel(selectedProduct.sellingUnit)}
                 </span>
                 <span className="rounded-full bg-muted px-3 py-1.5">
-                  {selectedProduct.availableQuantity} available
+                  Current stock: {selectedProduct.availableQuantity}{" "}
+                  {sellingUnitLabel(selectedProduct.sellingUnit, selectedProduct.availableQuantity)}
                 </span>
               </div>
               {selectedProduct.description ? (
@@ -741,12 +738,13 @@ function DailyPricesPage() {
                           </p>
                         </div>
                         <span className="rounded-full bg-muted px-2.5 py-1 text-xs">
-                          {offer.availableQuantity} available
+                          Current stock: {offer.availableQuantity}
                         </span>
                       </div>
                       <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                         <MovementIcon className="size-3.5" /> {movement.text}
                       </p>
+                      <PriceRecordStatus offer={offer} />
                       {buyerSignedIn ? (
                         <div className="mt-4 flex gap-2 border-t border-border pt-4">
                           <Input
@@ -799,8 +797,28 @@ function DailyPricesPage() {
   );
 }
 
+function PriceRecordStatus({ offer }: { offer: DailyPriceEntry }) {
+  return (
+    <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+      <span
+        className={`inline-block rounded-full px-2 py-1 font-medium ${offer.entrySource === "carried_forward" ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}
+      >
+        {dailyPriceSourceLabel(offer.entrySource, offer.date)}
+      </span>
+      <p>
+        Last price update:{" "}
+        {new Date(offer.priceUpdatedAt).toLocaleString("en-PH", {
+          timeZone: "Asia/Manila",
+          dateStyle: "medium",
+          timeStyle: "short",
+        })}
+      </p>
+    </div>
+  );
+}
+
 function PriceCell({ offer, unit }: { offer: PriceOffer | undefined; unit: SellingUnit }) {
-  if (!offer) return <span className="text-muted-foreground">—</span>;
+  if (!offer) return <span className="text-xs text-muted-foreground">No published price</span>;
   const movement = movementLabel(offer.change);
   const MovementIcon = movement.icon;
   return (
@@ -811,6 +829,7 @@ function PriceCell({ offer, unit }: { offer: PriceOffer | undefined; unit: Selli
       <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
         <MovementIcon className="size-3.5" /> {movement.text}
       </p>
+      <PriceRecordStatus offer={offer} />
     </div>
   );
 }
@@ -844,7 +863,8 @@ function PriceTableRow({ item, onOpen }: { item: ProductRow; onOpen: () => void 
       </td>
       <td className="px-5 py-4">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-          <PackageCheck className="size-3.5" /> {item.availableQuantity} available
+          <PackageCheck className="size-3.5" /> {item.availableQuantity}{" "}
+          {sellingUnitLabel(item.sellingUnit, item.availableQuantity)}
         </span>
       </td>
       <td className="px-5 py-4">
@@ -870,7 +890,8 @@ function PriceMobileCard({ item, onOpen }: { item: ProductRow; onOpen: () => voi
               </p>
             </div>
             <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-              {item.availableQuantity} available
+              Current: {item.availableQuantity}{" "}
+              {sellingUnitLabel(item.sellingUnit, item.availableQuantity)}
             </span>
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2">
@@ -927,19 +948,4 @@ type ProductRow = {
   updatedAt: string;
   offers: Partial<Record<QualityKey, PriceOffer>>;
 };
-type DailyPriceEntry = {
-  id: string;
-  listingId: string;
-  productId: string;
-  date: string;
-  product: string;
-  cropType: string;
-  sellingUnit: SellingUnit;
-  description: string | null;
-  imageUrl: string | null;
-  classification: Classification;
-  price: number;
-  availableQuantity: number;
-  createdAt: string;
-  status: "Published" | "Hidden";
-};
+type DailyPriceEntry = Awaited<ReturnType<typeof getPublicDailyPrices>>[number];

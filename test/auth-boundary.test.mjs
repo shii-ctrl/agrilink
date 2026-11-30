@@ -526,13 +526,19 @@ test("marketplace retail prices automatically create read-only daily price histo
   assert.doesNotMatch(categories, /70\/60|250\/230/);
 });
 
-test("public daily prices require an active, combined in-stock listing for every quality", async () => {
+test("public daily prices retain sold-out history for active published listings", async () => {
   const marketplace = await readFile(
     "src/services/marketplace/marketplace-server-functions.ts",
     "utf8",
   );
 
-  assert.match(marketplace, /eq\(dailyPrices\.published, true\)/);
+  const historyQuery = marketplace.slice(
+    marketplace.indexOf("async function fetchDailyPrices"),
+    marketplace.indexOf("export const getPublicDailyPrices"),
+  );
+  assert.match(historyQuery, /eq\(products\.active, true\)/);
+  assert.match(historyQuery, /history\.filter\(\(entry\) => entry\.status === "Published"\)/);
+  assert.doesNotMatch(historyQuery, /eq\(dailyPrices\.published, true\)/);
   assert.match(marketplace, /eq\(listings\.status, "published"\)/);
   assert.match(marketplace, /SUM\(stock\.quantity_kg - stock\.reserved_kg\)/);
   assert.match(marketplace, /stock\.product_id = \$\{listings\.productId\}/);
@@ -550,7 +556,7 @@ test("public daily prices provide responsive discovery, details, history, and Bu
 
   assert.doesNotMatch(page, /Invalid Date/);
   assert.match(page, /Latest available prices/);
-  assert.match(page, /Available products only/);
+  assert.match(page, /Currently available only/);
   assert.match(page, /xl:grid-cols-\[minmax\(16rem,1\.5fr\)/);
   assert.match(page, /md:col-span-2 xl:col-span-1/);
   assert.doesNotMatch(page, /mt-4 inline-flex cursor-pointer/);

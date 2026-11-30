@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import type { Classification, Product, ProductOffer } from "@/features/marketplace/products";
+import { dailyPriceHistory } from "@/features/marketplace/daily-price-history";
 import { procyMarketCategories } from "@/features/marketplace/procy-market-categories";
 import {
   requiresWholeSellingQuantity,
@@ -1466,6 +1467,9 @@ async function fetchDailyPrices(publicOnly: boolean) {
       classification: classifications.name,
       price: dailyPrices.price,
       published: dailyPrices.published,
+      listingStatus: listings.status,
+      productActive: products.active,
+      priceConfigured: listings.priceConfigured,
       availableQuantity: sql<string>`(
         SELECT COALESCE(SUM(stock.quantity_kg - stock.reserved_kg), 0)
         FROM inventory AS stock
@@ -1478,32 +1482,27 @@ async function fetchDailyPrices(publicOnly: boolean) {
     .innerJoin(listings, eq(dailyPrices.listingId, listings.id))
     .innerJoin(products, eq(listings.productId, products.id))
     .innerJoin(classifications, eq(listings.classificationId, classifications.id))
-    // A public price is only meaningful while its listing is buyer-visible and
-    // has stock that can still be purchased. Marketers retain the full history
-    // (including hidden, archived, and sold-out listing prices) in their view.
+    // Sold-out public listings retain their price history. Hidden price events must
+    // reach the carry-forward builder so a removed price stops future daily entries.
     .where(
-      publicOnly
-        ? and(
-            eq(dailyPrices.published, true),
-            eq(listings.status, "published"),
-            sql`(
-              SELECT COALESCE(SUM(stock.quantity_kg - stock.reserved_kg), 0)
-              FROM inventory AS stock
-              WHERE stock.product_id = ${listings.productId}
-                AND stock.classification_id = ${listings.classificationId}
-            ) > 0`,
-          )
-        : undefined,
+      publicOnly ? and(eq(listings.status, "published"), eq(products.active, true)) : undefined,
     )
     .orderBy(asc(dailyPrices.priceDate));
-  return rows.map((row) => ({
-    ...row,
-    classification: row.classification as Classification,
-    price: Number(row.price),
-    availableQuantity: Number(row.availableQuantity),
-    createdAt: row.createdAt.toISOString(),
-    status: row.published ? ("Published" as const) : ("Hidden" as const),
-  }));
+  const history = dailyPriceHistory(
+    rows.map((row) => ({
+      ...row,
+      classification: row.classification as Classification,
+      price: Number(row.price),
+      availableQuantity:
+        row.listingStatus === "published" && row.productActive && row.priceConfigured
+          ? Math.max(0, Number(row.availableQuantity))
+          : 0,
+      currentVisible: row.listingStatus === "published" && row.productActive && row.priceConfigured,
+      createdAt: row.createdAt.toISOString(),
+      status: row.published ? ("Published" as const) : ("Hidden" as const),
+    })),
+  );
+  return publicOnly ? history.filter((entry) => entry.status === "Published") : history;
 }
 
 export const getPublicDailyPrices = createServerFn({ method: "GET" }).handler(async () =>
