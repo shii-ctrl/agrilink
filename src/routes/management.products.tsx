@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Boxes, Eye } from "lucide-react";
+import { Boxes } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 
 import { ManagementLayout, ManagementPageHeader } from "@/components/workspaces/management-layout";
@@ -89,13 +89,6 @@ function ManagementProductsPage() {
                 </section>
               </TabsContent>
             </Tabs>
-            <aside className="mt-8 flex gap-3 rounded-3xl border border-border bg-card p-5 text-sm text-muted-foreground shadow-card">
-              <Eye className="mt-0.5 size-5 shrink-0 text-primary" />
-              <p>
-                Management can now distinguish all classified stock from the portion that is
-                actually published and available to buyers.
-              </p>
-            </aside>
           </>
         )}
       </main>

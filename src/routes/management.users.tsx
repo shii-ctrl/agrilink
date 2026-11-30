@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ImageOff, Power, Search, Trash2, UserPlus, UsersRound } from "lucide-react";
+import { ImageOff, Power, Search, Trash2, UserPlus } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "@/lib/ui/toast";
 import { ManagementLayout, ManagementPageHeader } from "@/components/workspaces/management-layout";
@@ -601,15 +601,6 @@ function ManagementUsersPage() {
                 </section>
               </TabsContent>
             </Tabs>
-
-            <aside className="mt-8 flex gap-3 rounded-3xl border border-border bg-card p-5 text-sm text-muted-foreground shadow-card">
-              <UsersRound className="mt-0.5 size-5 shrink-0 text-primary" />
-              <p>
-                Buyers and Farmers self-register through the public website. Management reviews
-                Farmer applications and creates Management, Marketer, Accounting Personnel, and
-                Rider accounts.
-              </p>
-            </aside>
           </>
         )}
       </main>
