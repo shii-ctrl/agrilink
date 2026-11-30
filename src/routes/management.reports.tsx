@@ -4,10 +4,12 @@ import {
   Download,
   FileBarChart,
   LockKeyhole,
+  LoaderCircle,
   MessageSquareText,
   Star,
 } from "lucide-react";
-import { useCallback } from "react";
+import { useCallback, useRef, useState } from "react";
+import { toast } from "@/lib/ui/toast";
 import { ManagementLayout, ManagementPageHeader } from "@/components/workspaces/management-layout";
 import { Button } from "@/components/ui/button";
 import { WorkspaceLoadState } from "@/components/data/workspace-load-state";
@@ -47,28 +49,39 @@ function ManagementReportsPage() {
     ...(report?.availability ?? []).map((item) => item.value),
     1,
   );
-  function downloadReport() {
-    const csv = [
-      "Report,Value,Detail",
-      ...(report?.summaries ?? []).map((item) => `${item.label},${item.value},${item.detail}`),
-      `Buyer feedback responses,${feedback?.totals.feedbackCount ?? 0},Completed-order ratings`,
-      `Average product rating,${feedback?.totals.averageProduct ?? ""},Out of 5`,
-      `Average PROCY service rating,${feedback?.totals.averageService ?? ""},Out of 5`,
-      `Average Rider rating,${feedback?.totals.averageRider ?? ""},Out of 5`,
-      ...(feedback?.products ?? []).map(
-        (item) =>
-          `Product rating: ${item.productName},${item.averageRating},${item.ratingCount} response${item.ratingCount === 1 ? "" : "s"}`,
-      ),
-      ...closings.map(
-        (item) =>
-          `Daily closing ${item.businessDate},${item.actualCash},Expected ${item.adjustedExpectedCash}; variance ${item.adjustedVariance}`,
-      ),
-    ].join("\n");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    link.download = "agrilink-management-report.csv";
-    link.click();
-    URL.revokeObjectURL(link.href);
+  const [exporting, setExporting] = useState(false);
+  const exportPending = useRef(false);
+  async function downloadReport(format: "xlsx" | "csv") {
+    if (!data || exportPending.current) return;
+    exportPending.current = true;
+    setExporting(true);
+    const snapshot = data;
+    const generatedAt = new Date();
+    try {
+      const { buildManagementWorkbook, managementReportCsv, downloadReportFile, reportFilename } =
+        await import("@/features/management/report-export");
+      if (format === "xlsx") {
+        const workbook = await buildManagementWorkbook(snapshot, generatedAt);
+        const bytes = await workbook.xlsx.writeBuffer();
+        downloadReportFile(
+          new Uint8Array(bytes).buffer,
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          reportFilename(generatedAt, format),
+        );
+      } else {
+        downloadReportFile(
+          managementReportCsv(snapshot, generatedAt),
+          "text/csv;charset=utf-8",
+          reportFilename(generatedAt, format),
+        );
+      }
+      toast.success("Report downloaded");
+    } catch {
+      toast.error("Could not export report", { description: "Please try again." });
+    } finally {
+      exportPending.current = false;
+      setExporting(false);
+    }
   }
   return (
     <ManagementLayout>
@@ -93,9 +106,23 @@ function ManagementReportsPage() {
                 </span>
                 <h2 className="font-semibold">Report summary</h2>
               </div>
-              <Button variant="outline" className="w-full sm:w-auto" onClick={downloadReport}>
-                <Download className="size-4" /> Download CSV
-              </Button>
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                <Button disabled={exporting || !data} onClick={() => void downloadReport("xlsx")}>
+                  {exporting ? (
+                    <LoaderCircle className="size-4 animate-spin" />
+                  ) : (
+                    <Download className="size-4" />
+                  )}{" "}
+                  {exporting ? "Preparing report…" : "Download Excel"}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={exporting || !data}
+                  onClick={() => void downloadReport("csv")}
+                >
+                  <Download className="size-4" /> Download CSV
+                </Button>
+              </div>
             </section>
 
             <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

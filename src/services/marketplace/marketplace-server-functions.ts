@@ -3717,6 +3717,7 @@ export const getManagementReport = createServerFn({ method: "GET" }).handler(asy
     db
       .select({
         name: products.name,
+        sellingUnit: products.sellingUnit,
         classification: classifications.name,
         quantityKg: inventory.quantityKg,
         reservedKg: inventory.reservedKg,
@@ -3732,7 +3733,10 @@ export const getManagementReport = createServerFn({ method: "GET" }).handler(asy
           eq(listings.classificationId, inventory.classificationId),
         ),
       ),
-    db.select({ totalKg: receivingRecords.totalKg }).from(receivingRecords),
+    db
+      .select({ totalKg: receivingRecords.totalKg, sellingUnit: products.sellingUnit })
+      .from(receivingRecords)
+      .innerJoin(products, eq(receivingRecords.productId, products.id)),
     db
       .select({
         status: orders.status,
@@ -3805,6 +3809,52 @@ export const getManagementReport = createServerFn({ method: "GET" }).handler(asy
     ...value,
   }));
   return {
+    exportData: {
+      stock: stock.map((row) => ({
+        product: row.name,
+        quality: row.classification,
+        unit: row.sellingUnit,
+        onHand: Number(row.quantityKg),
+        reserved: Number(row.reservedKg),
+        available: Math.max(0, Number(row.quantityKg) - Number(row.reservedKg)),
+        visibility: row.listingStatus ?? "Not listed",
+      })),
+      quantities: sellingUnits.flatMap((unit) => {
+        const unitStock = stock.filter((row) => row.sellingUnit === unit);
+        const unitReceived = received.filter((row) => row.sellingUnit === unit);
+        if (!unitStock.length && !unitReceived.length) return [];
+        return [
+          {
+            metric: "Marketplace availability",
+            value: unitStock.reduce(
+              (sum, row) =>
+                sum +
+                (row.listingStatus === "published"
+                  ? Math.max(0, Number(row.quantityKg) - Number(row.reservedKg))
+                  : 0),
+              0,
+            ),
+            unit,
+            description: "Published stock available to buyers",
+          },
+          {
+            metric: "Classified stock",
+            value: unitStock.reduce(
+              (sum, row) => sum + Math.max(0, Number(row.quantityKg) - Number(row.reservedKg)),
+              0,
+            ),
+            unit,
+            description: "Stock available after reservations",
+          },
+          {
+            metric: "Total received",
+            value: unitReceived.reduce((sum, row) => sum + Number(row.totalKg), 0),
+            unit,
+            description: "Cumulative farmer deliveries",
+          },
+        ];
+      }),
+    },
     summaries: [
       {
         label: "Marketplace availability",
