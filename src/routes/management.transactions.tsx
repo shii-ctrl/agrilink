@@ -214,10 +214,9 @@ function ManagementTransactionsPage() {
                     <GitBranch className="size-5" />
                   </span>
                   <div>
-                    <h2 className="text-lg font-semibold">Traceable relationship</h2>
+                    <h2 className="text-lg font-semibold">Transaction Overview</h2>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      Each transaction will link the Buyer Order, PROCY Sale, Farmer Product,
-                      Receiving Record, Classification, quantity, price, and payment status.
+                      Consolidated sales and payment records.
                     </p>
                   </div>
                 </div>
@@ -229,10 +228,9 @@ function ManagementTransactionsPage() {
                     <FileBarChart className="size-5" />
                   </span>
                   <div>
-                    <h2 className="text-lg font-semibold">Scope</h2>
+                    <h2 className="text-lg font-semibold">Payment Summary</h2>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      This module records marketplace transactions only. Payroll, taxation,
-                      budgeting, expenses, and financial forecasting are not included.
+                      Paid and unpaid balances across PROCY transactions.
                     </p>
                   </div>
                 </div>
