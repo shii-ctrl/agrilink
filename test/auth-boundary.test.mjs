@@ -1873,7 +1873,7 @@ test("Farmer earnings use fixed deductions and Accounting-only cash releases", a
   assert.match(settlements, /requireRole\("Accounting"\)/);
   assert.doesNotMatch(settlements, /requireRole\("Management"\)[\s\S]{0,500}releaseFarmer/);
   assert.match(accounting, /Confirm cash released/);
-  assert.match(accounting, /Accounting is the only release authority/);
+  assert.match(accounting, /Accounting only/);
   assert.match(farmer, /Available earnings/);
   assert.match(farmer, /Current IPON/);
   assert.doesNotMatch(farmer, /Confirm cash released/);

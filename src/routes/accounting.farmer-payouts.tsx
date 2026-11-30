@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Banknote, CheckCircle2, LoaderCircle, PiggyBank } from "lucide-react";
+import { Banknote, CheckCircle2, LoaderCircle, PiggyBank, ShieldCheck } from "lucide-react";
 import { useCallback, useState } from "react";
 import type { ReactNode } from "react";
 import { toast } from "@/lib/ui/toast";
@@ -134,13 +134,19 @@ function AccountingFarmerPayouts() {
                 icon={CheckCircle2}
               />
             </section>
-            <section className="mt-6 rounded-3xl border border-primary/20 bg-accent p-5 text-sm text-accent-foreground">
-              <p className="font-semibold">Accounting is the only release authority.</p>
-              <p className="mt-1 opacity-85">
-                Confirm only after cash is physically given to the Farmer. The amount will
-                immediately leave the Farmer's available balance and appear in both histories with a
-                receipt.
-              </p>
+            <section className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4 text-sm shadow-card">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <ShieldCheck className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-semibold">Cash release</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Confirm only after handing the cash to the Farmer.
+                </p>
+              </div>
+              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                Accounting only
+              </span>
             </section>
 
             <section className="mt-8">
@@ -325,10 +331,14 @@ function Metric({
   icon: typeof Banknote;
 }) {
   return (
-    <article className="rounded-3xl border border-border bg-card p-5 shadow-card">
-      <Icon className="size-5 text-primary" />
-      <p className="mt-4 text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 font-display text-3xl font-semibold">{value}</p>
+    <article className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <Icon className="size-5" />
+      </span>
+      <p className="mt-4 text-sm font-medium text-muted-foreground">{label}</p>
+      <p className="mt-2 font-display text-2xl font-semibold leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-3xl">
+        {value}
+      </p>
     </article>
   );
 }

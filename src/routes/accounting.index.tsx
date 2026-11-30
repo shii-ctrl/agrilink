@@ -20,7 +20,7 @@ import { AccountingLayout, AccountingPageHeader } from "@/components/workspaces/
 import { WorkspaceLoadState } from "@/components/data/workspace-load-state";
 import { AppSelect } from "@/components/ui/app-select";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { useAutoRefresh } from "@/hooks/use-auto-refresh";
 import { getDailyCashClosingPreview } from "@/services/accounting/daily-closing-server-functions";
 import { getAccountingDeliveryRefunds } from "@/services/marketplace/delivery-dispute-server-functions";
@@ -177,14 +177,14 @@ function AccountingDashboard() {
     <AccountingLayout>
       <AccountingPageHeader
         title="Accounting Dashboard"
-        description="Review collections, pending work, farmer payouts, and today's cash closing from one workspace."
+        description="Collections, outstanding payments, and cash closing."
       />
       <main className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">
         <section className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-5 shadow-card lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-sm font-semibold">Today’s accounting workspace</p>
+            <p className="text-sm font-semibold">Financial overview</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Prioritize pending financial work, then reconcile and close the business day.
+              Orders and collections {periodLabel}.
             </p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -225,9 +225,9 @@ function AccountingDashboard() {
             <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <MetricCard
                 icon={ReceiptText}
-                label="Orders recorded"
+                label="Total orders"
                 value={String(dashboard.ordersInPeriod.length)}
-                note={`Created ${periodLabel}`}
+                note={`Orders created ${periodLabel}`}
                 to="/accounting/transactions"
               />
               <MetricCard
@@ -239,16 +239,16 @@ function AccountingDashboard() {
               />
               <MetricCard
                 icon={WalletCards}
-                label="Amount collected"
+                label="Collected amount"
                 value={currency.format(dashboard.collected)}
                 note={`Paid order total ${periodLabel}`}
                 to="/accounting/transactions"
               />
               <MetricCard
                 icon={Clock3}
-                label="Outstanding orders"
+                label="Unpaid amount"
                 value={currency.format(dashboard.outstandingAmount)}
-                note={`${dashboard.paymentReady.length} sold order${dashboard.paymentReady.length === 1 ? "" : "s"} awaiting payment`}
+                note={`${dashboard.paymentReady.length} sold order${dashboard.paymentReady.length === 1 ? "" : "s"} awaiting payment · all dates`}
                 to="/accounting/payments"
                 attention={dashboard.paymentReady.length > 0}
               />
@@ -470,22 +470,33 @@ function MetricCard({
   return (
     <Link
       to={to}
-      className="group rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group block min-w-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <Card className="h-full transition group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-lg">
-        <CardContent className="p-5">
+      <Card
+        className={`h-full rounded-2xl transition group-hover:-translate-y-0.5 group-hover:border-primary/40 group-hover:shadow-lg ${attention ? "border-amber-500/30" : "border-border"}`}
+      >
+        <div className="flex h-full flex-col p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <span
-              className={`flex size-9 items-center justify-center rounded-2xl ${attention ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : "bg-primary/10 text-primary"}`}
+              className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${attention ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : "bg-primary/10 text-primary"}`}
             >
               <Icon className="size-5" />
             </span>
-            <ArrowUpRight className="size-4 text-muted-foreground transition group-hover:text-primary" />
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground transition group-hover:text-primary"
+            />
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">{label}</p>
-          <p className="mt-1 font-display text-2xl font-semibold sm:text-3xl">{value}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{note}</p>
-        </CardContent>
+          <p className="mt-4 text-sm font-medium text-muted-foreground">{label}</p>
+          <p
+            className={`mt-2 mb-3 font-display text-2xl font-semibold leading-tight tabular-nums [overflow-wrap:anywhere] sm:text-3xl ${attention ? "text-amber-800 dark:text-amber-300" : "text-foreground"}`}
+          >
+            {value}
+          </p>
+          <p className="mt-auto border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground">
+            {note}
+          </p>
+        </div>
       </Card>
     </Link>
   );
