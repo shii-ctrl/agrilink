@@ -15,6 +15,7 @@ type DatePickerProps = {
   min?: string;
   max?: string;
   className?: string;
+  placeholder?: string;
 };
 
 function dateFromValue(value: string) {
@@ -52,6 +53,7 @@ export function DatePicker({
   min,
   max,
   className,
+  placeholder,
 }: DatePickerProps) {
   const selectedDate = dateFromValue(value);
   const minDate = dateFromValue(min ?? "");
@@ -69,11 +71,17 @@ export function DatePicker({
           disabled={disabled}
           className={cn(
             "h-11 rounded-xl border-primary/30 bg-card shadow-none hover:border-primary/60 hover:bg-accent/40",
-            value ? "w-full justify-between px-4 font-medium" : "size-11 justify-center p-0",
+            value || placeholder
+              ? "w-full justify-between px-4 font-medium"
+              : "size-11 justify-center p-0",
             className,
           )}
         >
-          {value ? <span>{dateLabel(value)}</span> : null}
+          {value || placeholder ? (
+            <span className={cn("min-w-0 truncate", !value && "text-muted-foreground")}>
+              {value ? dateLabel(value) : placeholder}
+            </span>
+          ) : null}
           <CalendarDays className="size-4 shrink-0 text-primary" />
         </Button>
       </PopoverTrigger>

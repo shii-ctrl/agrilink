@@ -138,7 +138,7 @@ export function ReceivingRecordsTable({
           [search, selectedDate, selectedFarmer, selectedProduct, qualityOnly].filter(Boolean)
             .length
         }
-        contentClassName="md:grid-cols-2 xl:grid-cols-5"
+        contentClassName="items-end md:grid-cols-2 xl:grid-cols-5"
       >
         <Input
           aria-label="Search receiving records"
@@ -147,10 +147,11 @@ export function ReceivingRecordsTable({
           placeholder="Search farmer, product, or delivery"
           className="xl:col-span-2"
         />
-        <label className="space-y-1 text-xs font-medium text-muted-foreground">
-          Received on
+        <label className="flex min-w-0 flex-col gap-2 text-xs font-medium text-muted-foreground">
+          <span>Received on</span>
           <DatePicker
             ariaLabel="Filter by delivery date"
+            placeholder="All dates"
             value={selectedDate}
             onValueChange={setSelectedDate}
           />
