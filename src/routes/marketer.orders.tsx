@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Archive, ArrowLeft, PackageCheck, RefreshCw, Search, ShoppingCart } from "lucide-react";
+import { Archive, ArrowLeft, RefreshCw, Search, ShoppingCart } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/ui/toast";
 
@@ -564,24 +564,6 @@ function MarketerOrdersPage() {
                 {selectedOrder && <OrderDetails order={selectedOrder} />}
               </DialogContent>
             </Dialog>
-            <section className="mt-8 grid gap-4 md:grid-cols-2">
-              <article className="rounded-3xl border border-border bg-card p-6 shadow-card">
-                <h2 className="flex items-center gap-2 text-lg font-semibold">
-                  <PackageCheck className="size-5 text-primary" /> Marketer responsibility
-                </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  When an order is confirmed, AgriLink automatically checks and reserves the
-                  required quantity from its separate Good, Semi, or Reject listing.
-                </p>
-              </article>
-              <article className="rounded-3xl border border-border bg-card p-6 shadow-card">
-                <h2 className="text-lg font-semibold">Accounting responsibility</h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  This workspace cannot mark an order Paid. Payment recording belongs to Accounting
-                  and no online payment gateway is included.
-                </p>
-              </article>
-            </section>
           </>
         ) : null}
       </main>
