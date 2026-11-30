@@ -126,8 +126,8 @@ function ManagementDashboard() {
         {!loading && !error && (
           <>
             <section className="rounded-3xl border border-primary/20 bg-accent p-5 text-sm text-accent-foreground">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div className="flex items-start gap-3">
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
+                <div className="flex min-w-0 items-start gap-3">
                   <Database className="mt-0.5 size-5 shrink-0" />
                   <div>
                     <h2 className="font-semibold">
@@ -146,9 +146,9 @@ function ManagementDashboard() {
                     </p>
                   </div>
                 </div>
-                <div className="flex min-w-0 items-end gap-2">
+                <div className="flex min-w-0 flex-wrap items-end gap-2 xl:max-w-lg xl:justify-end">
                   {isAllTime ? (
-                    <label className="flex items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium">
+                    <label className="flex shrink-0 items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm font-medium">
                       <span className="text-muted-foreground">Year</span>
                       <select
                         value={selectedYear}
@@ -164,23 +164,24 @@ function ManagementDashboard() {
                       </select>
                     </label>
                   ) : (
-                    <DatePicker
-                      label="Dashboard date"
-                      value={selectedDate}
-                      onValueChange={(value) => {
-                        setSelectedDate(value);
-                        setRange("day");
-                      }}
-                      max={today}
-                      disabled={isMonthly}
-                      ariaLabel="Choose dashboard date"
-                      className="sm:min-w-44"
-                    />
+                    <div className="w-full shrink-0 sm:w-48">
+                      <DatePicker
+                        label="Dashboard date"
+                        value={selectedDate}
+                        onValueChange={(value) => {
+                          setSelectedDate(value);
+                          setRange("day");
+                        }}
+                        max={today}
+                        disabled={isMonthly}
+                        ariaLabel="Choose dashboard date"
+                      />
+                    </div>
                   )}
                   <Button
                     type="button"
                     variant="outline"
-                    className="rounded-xl"
+                    className="shrink-0 rounded-xl"
                     disabled={range === "day" && selectedDate === today}
                     onClick={() => {
                       setSelectedDate(today);
@@ -192,7 +193,7 @@ function ManagementDashboard() {
                   <Button
                     type="button"
                     variant={isMonthly ? "default" : "outline"}
-                    className="rounded-xl"
+                    className="shrink-0 rounded-xl"
                     disabled={isMonthly}
                     onClick={() => {
                       setSelectedDate(today);
@@ -204,7 +205,7 @@ function ManagementDashboard() {
                   <Button
                     type="button"
                     variant={isAllTime ? "default" : "outline"}
-                    className="rounded-xl"
+                    className="shrink-0 rounded-xl"
                     disabled={isAllTime}
                     onClick={() => setRange("all")}
                   >
