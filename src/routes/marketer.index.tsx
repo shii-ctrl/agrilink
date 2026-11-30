@@ -119,8 +119,7 @@ function MarketerDashboard() {
                     <AlertTriangle className="size-5 text-semi" /> Low-stock attention
                   </h2>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Published listings with 5 selling units or less available. Refreshes
-                    automatically while this page is open.
+                    Published products with 5 selling units or fewer available.
                   </p>
                 </div>
                 <Button

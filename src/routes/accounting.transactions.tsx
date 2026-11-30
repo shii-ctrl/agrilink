@@ -53,19 +53,13 @@ function AccountingTransactionsPage() {
 
   return (
     <AccountingLayout>
-      <AccountingPageHeader
-        title="Transactions"
-        description="Review saved PROCY orders and payments from the marketplace workflow."
-      />
+      <AccountingPageHeader title="Transactions" description="Review PROCY orders and payments." />
       <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
         <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-card">
           <div className="flex items-start gap-3 border-b border-border px-6 py-5">
             <ReceiptText className="mt-0.5 size-5 text-primary" />
             <div>
-              <h2 className="text-lg font-semibold">Saved transaction records</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Each row comes from a buyer order stored in Layerbase.
-              </p>
+              <h2 className="text-lg font-semibold">Transaction records</h2>
             </div>
           </div>
           <ResponsiveFilterPanel

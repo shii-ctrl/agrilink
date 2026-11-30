@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Clock3, Database, PackageOpen, PieChart as PieChartIcon, TrendingUp } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -112,8 +112,8 @@ function ManagementDashboard() {
   return (
     <ManagementLayout>
       <ManagementPageHeader
-        title="Operational Dashboard"
-        description="Review a selected day or all saved operational records, including inventory, sales, supply, and buyer demand."
+        title="Management Dashboard"
+        description="Overview of stock, sales, and buyer demand."
       />
 
       <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
@@ -416,7 +416,7 @@ function ManagementDashboard() {
               </article>
             </section>
 
-            <section className="mt-6 grid gap-6 lg:grid-cols-3">
+            <section className="mt-6 grid items-start gap-4 lg:grid-cols-3">
               <article className="rounded-3xl border border-border bg-card p-6 shadow-card">
                 <div className="flex items-start justify-between gap-4">
                   <div>
@@ -469,27 +469,38 @@ function ManagementDashboard() {
                   </div>
                 </div>
               </article>
-              <article className="rounded-3xl border border-border bg-card p-6 shadow-card">
-                <h2 className="text-lg font-semibold">Decision support</h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Compare supply, reserved demand, sales, and payment records in Management Reports.
-                  The dashboard keeps every day's data available through the date picker.
-                </p>
-              </article>
-              <article className="rounded-3xl border border-border bg-card p-6 shadow-card">
-                <div className="flex items-start gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-                    <PackageOpen className="size-5" />
-                  </span>
-                  <div>
-                    <h2 className="text-lg font-semibold">Controlled operations</h2>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      Review users, receiving, products, sales, transactions, and reports from the
-                      sidebar. Changes remain traceable in the database.
-                    </p>
+              {[
+                {
+                  title: "Decision Support",
+                  text: "Overview of stock, demand, and sales.",
+                  icon: TrendingUp,
+                  to: "/management/decision-support",
+                  action: "View Decision Support",
+                },
+                {
+                  title: "Transactions",
+                  text: "Review sales and payment records.",
+                  icon: PackageOpen,
+                  to: "/management/transactions",
+                  action: "View Transactions",
+                },
+              ].map((item) => (
+                <article
+                  key={item.title}
+                  className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <item.icon className="size-5" />
+                    </span>
+                    <h2 className="text-lg font-semibold">{item.title}</h2>
                   </div>
-                </div>
-              </article>
+                  <p className="mt-3 text-sm text-muted-foreground">{item.text}</p>
+                  <Button asChild variant="outline" className="mt-4 w-full">
+                    <Link to={item.to}>{item.action}</Link>
+                  </Button>
+                </article>
+              ))}
             </section>
           </>
         )}

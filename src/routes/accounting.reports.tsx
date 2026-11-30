@@ -40,7 +40,7 @@ function AccountingReportsPage() {
       {
         title: "Transaction summary",
         value: `${orders.length} record${orders.length === 1 ? "" : "s"}`,
-        note: "Marketplace orders saved in Layerbase",
+        note: "Marketplace orders",
         icon: FileText,
       },
     ];
@@ -49,28 +49,25 @@ function AccountingReportsPage() {
     <AccountingLayout>
       <AccountingPageHeader
         title="Reports"
-        description="Review saved sales, transaction, and payment summaries for PROCY."
+        description="Sales, transactions, and payment summaries."
       />
       <main className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8">
         <section className="grid gap-4 md:grid-cols-3">
           {reports.map((report) => (
             <article
               key={report.title}
-              className="rounded-3xl border border-border bg-card p-6 shadow-card"
+              className="min-w-0 rounded-2xl border border-border bg-card p-4 shadow-card sm:p-5"
             >
-              <report.icon className="size-5 text-primary" />
-              <h2 className="mt-5 text-lg font-semibold">{report.title}</h2>
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <report.icon className="size-5" />
+                </span>
+                <h2 className="text-lg font-semibold">{report.title}</h2>
+              </div>
               <p className="mt-2 font-display text-3xl font-semibold">{report.value}</p>
               <p className="mt-2 text-sm text-muted-foreground">{report.note}</p>
             </article>
           ))}
-        </section>
-        <section className="mt-6 rounded-3xl border border-border bg-card p-6 shadow-card">
-          <h2 className="text-lg font-semibold">Reporting scope</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Accounting records payment information, while Management has the broader monitoring and
-            reporting view. Exporting, tax computation, and financial statements are not included.
-          </p>
         </section>
       </main>
     </AccountingLayout>

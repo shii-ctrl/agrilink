@@ -86,17 +86,14 @@ function ManagementReportsPage() {
         />
         {!loading && !error && (
           <>
-            <section className="rounded-3xl border border-primary/20 bg-accent p-5 text-sm text-accent-foreground">
-              <div className="flex items-start gap-3">
-                <FileBarChart className="mt-0.5 size-5 shrink-0" />
-                <div>
-                  <h2 className="font-semibold">Live AgriLink report</h2>
-                  <p className="mt-1 opacity-85">
-                    These values are calculated from the current saved AgriLink records.
-                  </p>
-                </div>
+            <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <div className="flex items-center gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <FileBarChart className="size-5" />
+                </span>
+                <h2 className="font-semibold">Report summary</h2>
               </div>
-              <Button variant="outline" className="mt-4 rounded-full" onClick={downloadReport}>
+              <Button variant="outline" className="w-full sm:w-auto" onClick={downloadReport}>
                 <Download className="size-4" /> Download CSV
               </Button>
             </section>

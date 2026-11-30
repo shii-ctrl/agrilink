@@ -214,7 +214,7 @@ export function ManagementPageHeader({
   return (
     <header className="sticky top-0 z-30 flex items-start gap-3 border-b border-border bg-background/95 px-4 py-4 backdrop-blur md:static md:px-8">
       <SidebarTrigger className="mt-1" />
-      <div>
+      <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Management</p>
         <h1 className="mt-1 text-2xl font-semibold md:text-3xl">{title}</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
