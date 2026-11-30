@@ -51,30 +51,22 @@ function ManagementReportsPage() {
   );
   const [exporting, setExporting] = useState(false);
   const exportPending = useRef(false);
-  async function downloadReport(format: "xlsx" | "csv") {
+  async function downloadReport() {
     if (!data || exportPending.current) return;
     exportPending.current = true;
     setExporting(true);
     const snapshot = data;
     const generatedAt = new Date();
     try {
-      const { buildManagementWorkbook, managementReportCsv, downloadReportFile, reportFilename } =
+      const { buildManagementWorkbook, downloadReportFile, reportFilename } =
         await import("@/features/management/report-export");
-      if (format === "xlsx") {
-        const workbook = await buildManagementWorkbook(snapshot, generatedAt);
-        const bytes = await workbook.xlsx.writeBuffer();
-        downloadReportFile(
-          new Uint8Array(bytes).buffer,
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          reportFilename(generatedAt, format),
-        );
-      } else {
-        downloadReportFile(
-          managementReportCsv(snapshot, generatedAt),
-          "text/csv;charset=utf-8",
-          reportFilename(generatedAt, format),
-        );
-      }
+      const workbook = await buildManagementWorkbook(snapshot, generatedAt);
+      const bytes = await workbook.xlsx.writeBuffer();
+      downloadReportFile(
+        new Uint8Array(bytes).buffer,
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        reportFilename(generatedAt),
+      );
       toast.success("Report downloaded");
     } catch {
       toast.error("Could not export report", { description: "Please try again." });
@@ -107,20 +99,13 @@ function ManagementReportsPage() {
                 <h2 className="font-semibold">Report summary</h2>
               </div>
               <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                <Button disabled={exporting || !data} onClick={() => void downloadReport("xlsx")}>
+                <Button disabled={exporting || !data} onClick={() => void downloadReport()}>
                   {exporting ? (
                     <LoaderCircle className="size-4 animate-spin" />
                   ) : (
                     <Download className="size-4" />
                   )}{" "}
                   {exporting ? "Preparing report…" : "Download Excel"}
-                </Button>
-                <Button
-                  variant="outline"
-                  disabled={exporting || !data}
-                  onClick={() => void downloadReport("csv")}
-                >
-                  <Download className="size-4" /> Download CSV
                 </Button>
               </div>
             </section>

@@ -25,8 +25,7 @@ const manilaDate = (date: Date) =>
     month: "2-digit",
     day: "2-digit",
   }).format(date);
-export const reportFilename = (date: Date, extension: string) =>
-  `agrilink-management-report-${manilaDate(date)}.${extension}`;
+export const reportFilename = (date: Date) => `agrilink-management-report-${manilaDate(date)}.xlsx`;
 
 export function managementExportRows(data: ManagementExportData): ExportRow[] {
   const rows: ExportRow[] = data.report.exportData.quantities.map((item) => ({
@@ -90,61 +89,6 @@ export function managementExportRows(data: ManagementExportData): ExportRow[] {
     }
   }
   return rows;
-}
-
-// Quoting preserves commas, quotes and line breaks; prefixing prevents spreadsheet formula execution.
-export function csvCell(value: Value): string {
-  const safe =
-    typeof value === "string" && /^[\s\uFEFF]*[=+\-@]/.test(value) ? `'${value}` : String(value);
-  return `"${safe.replaceAll('"', '""')}"`;
-}
-export function managementReportCsv(data: ManagementExportData, generatedAt: Date): string {
-  const rows: Value[][] = [
-    ["AgriLink Management Report"],
-    ["Generated (Asia/Manila)", generatedAt.toLocaleString("en-PH", { timeZone: "Asia/Manila" })],
-    ["Scope", "Current stock snapshot; all recorded orders, feedback and cash closings"],
-    [],
-    ["Category", "Metric", "Value", "Unit", "Date / scope", "Description"],
-  ];
-  rows.push(
-    ...managementExportRows(data).map((item) => [
-      item.category,
-      item.metric,
-      item.value,
-      item.unit,
-      item.date,
-      item.description,
-    ]),
-  );
-  rows.push(
-    [],
-    ["Stock detail"],
-    ["Product", "Quality", "On hand", "Reserved", "Available", "Unit", "Visibility"],
-  );
-  rows.push(
-    ...data.report.exportData.stock.map((item) => [
-      item.product,
-      item.quality,
-      item.onHand,
-      item.reserved,
-      item.available,
-      item.unit,
-      item.visibility,
-    ]),
-  );
-  rows.push([], ["Product feedback"], ["Product", "Average rating", "Responses"]);
-  rows.push(
-    ...data.feedback.products.map((item) => [
-      item.productName,
-      item.averageRating,
-      item.ratingCount,
-    ]),
-  );
-  rows.push([], ["Rider feedback"], ["Rider", "Average rating", "Responses"]);
-  rows.push(
-    ...data.feedback.riders.map((item) => [item.riderName, item.averageRating, item.ratingCount]),
-  );
-  return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
 
 function sheet(

@@ -14,13 +14,7 @@ runInNewContext(
   }).outputText,
   context,
 );
-const {
-  managementExportRows,
-  managementReportCsv,
-  csvCell,
-  reportFilename,
-  buildManagementWorkbook,
-} = context.exports;
+const { managementExportRows, reportFilename, buildManagementWorkbook } = context.exports;
 const generatedAt = new Date("2026-11-30T17:00:00Z");
 const data = {
   report: {
@@ -100,17 +94,7 @@ test("export keeps quantities separate, zero counts numeric, and missing ratings
     rows.find((row) => row.metric === "Variance" && row.date === "2026-11-30").value,
     -10,
   );
-  assert.equal(reportFilename(generatedAt, "xlsx"), "agrilink-management-report-2026-12-01.xlsx");
-});
-
-test("CSV escapes fields, uses UTF-8 BOM and blocks formula injection without changing negative numeric amounts", () => {
-  assert.equal(csvCell('Eggs, "Large"'), '"Eggs, ""Large"""');
-  assert.equal(csvCell(-10), '"-10"');
-  assert.equal(csvCell(" =SUM(A1:A2)"), '"\' =SUM(A1:A2)"');
-  const csv = managementReportCsv(data, generatedAt);
-  assert.equal(csv.charCodeAt(0), 0xfeff);
-  assert.ok(csv.includes('"\'=HYPERLINK(""bad"")"'));
-  assert.ok(csv.includes('"2026-11-30"'));
+  assert.equal(reportFilename(generatedAt), "agrilink-management-report-2026-12-01.xlsx");
 });
 
 test("Excel round-trip preserves worksheets, numeric cash cells, filters, widths, freeze panes and literal product names", async () => {
